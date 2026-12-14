@@ -43,6 +43,7 @@ can fix them before review, and you decide how your text reads.
 | `phrasal-verbs` | "drew attention from the budget" (away from it, or attracted from it?) | "drew attention away from the budget" |
 | `constructions` | "It's a protocol, not a library", "This isn't about speed. It's about trust.", "Knowing the order tells you where to start" | "It is not only fast but also cheap." |
 | `status-leak` | "mapped with Inner Graph (forthcoming)", "The sensorimotor depth is in development." | "The parser is written in Python." |
+| `first-mention` (info) | "The fast route runs from signal to response." in a post that has not mentioned a route | "A signal takes a fast route or a slow one. The fast route skips reflection." |
 | `missing-actor` | "what gets noticed", "The layers may need peeling", "Accretion happens at every layer" | "The file is stored on disk", "You notice what fits", "The meeting happens at noon" |
 
 <!-- proseclean-disable literal-verbs -->
@@ -101,6 +102,14 @@ lists are in [`src/proseclean/data/actors.toml`](src/proseclean/data/actors.toml
 "forthcoming", "in development", "coming soon", "TBD", "work in progress", a
 bare "is written", and the names of your own products, which you list in the
 config. A status dates the text, and the reader has no use for your plans.
+
+<!-- proseclean-disable first-mention -->
+**first-mention.** A subject such as "the fast route", with "the" and a
+modifier, presents a term as known. When no earlier heading, paragraph, or
+table cell in the file uses its noun, proseclean flags it as info, since a
+reader can sometimes infer the term. Definitions ("The sealing latency is the
+time between ..."), dictionary terms ("the command line"), and terms whose
+modifier the text has mentioned ("the npm package" after "npm") pass.
 
 ## Install
 

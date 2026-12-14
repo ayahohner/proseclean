@@ -10,10 +10,10 @@ from .findings import Finding, Hit
 from .lexicon import Lexicon
 from .markdown import Segment, segments
 from .nlp import parse
-from .rules import ambiguous_pronouns, constructions, literal_verbs, missing_actor, phrasal_verbs, serial_comma, status_leak
+from .rules import ambiguous_pronouns, constructions, first_mention, literal_verbs, missing_actor, phrasal_verbs, serial_comma, status_leak
 from .verbs import VerbTable
 
-MODULES = (literal_verbs, ambiguous_pronouns, serial_comma, phrasal_verbs, constructions, missing_actor, status_leak)
+MODULES = (literal_verbs, ambiguous_pronouns, serial_comma, phrasal_verbs, constructions, missing_actor, status_leak, first_mention)
 RULES = tuple(m.NAME for m in MODULES)
 
 
@@ -64,6 +64,7 @@ def _makers(cfg: Config) -> dict:
         constructions.NAME: lambda: partial(constructions.check, allow=cfg.rule(constructions.NAME).get("allow", []), patterns=cfg.constructions),
         missing_actor.NAME: lambda: partial(missing_actor.check, table=actors),
         status_leak.NAME: lambda: partial(status_leak.check, phrases=phrases, names=names),
+        first_mention.NAME: lambda: partial(first_mention.check, seen=set()),
     }
 
 
