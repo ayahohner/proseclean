@@ -42,6 +42,7 @@ can fix them before review, and you decide how your text reads.
 | `serial-comma` | "records, functions and choices" | "records, functions, and choices" |
 | `phrasal-verbs` | "drew attention from the budget" (away from it, or attracted from it?) | "drew attention away from the budget" |
 | `constructions` | "It's a protocol, not a library", "This isn't about speed. It's about trust.", "Knowing the order tells you where to start" | "It is not only fast but also cheap." |
+| `status-leak` | "mapped with Inner Graph (forthcoming)", "The sensorimotor depth is in development." | "The parser is written in Python." |
 | `missing-actor` | "what gets noticed", "The layers may need peeling", "Accretion happens at every layer" | "The file is stored on disk", "You notice what fits", "The meeting happens at noon" |
 
 <!-- proseclean-disable literal-verbs -->
@@ -86,7 +87,7 @@ You can ban your own constructions with spaCy
 [DependencyMatcher](https://spacy.io/api/dependencymatcher) patterns (see
 [Every option](#every-option)).
 
-<!-- proseclean-disable missing-actor -->
+<!-- proseclean-disable missing-actor status-leak -->
 **missing-actor.** A clause about something people do, with the people left
 out: an agentless passive of a verb that only people do ("what gets noticed",
 "the chapters are written"), a gerund after "need" ("the layers need
@@ -94,6 +95,12 @@ peeling"), and an event verb whose subject is a noun made from a verb
 ("accretion happens", "learning occurs"). Verbs that machines also do, such as
 "store", are not on the list, so "the file is stored on disk" passes. The
 lists are in [`src/proseclean/data/actors.toml`](src/proseclean/data/actors.toml).
+
+<!-- proseclean-disable status-leak missing-actor -->
+**status-leak.** Project status in prose that should hold without it:
+"forthcoming", "in development", "coming soon", "TBD", "work in progress", a
+bare "is written", and the names of your own products, which you list in the
+config. A status dates the text, and the reader has no use for your plans.
 
 ## Install
 
@@ -202,6 +209,10 @@ allow = ["comma-not"]           # comma-not, not-but, not-then-is, gerund-tells-
 [rules.missing-actor]
 passive = ["install"]           # add verbs that only people do; also gerund and event
 allow = ["write"]               # remove verbs from any of the lists
+
+[rules.status-leak]
+names = ["Inner Graph"]         # your own product names, matched exactly
+phrases = ["next spring"]       # more status phrases, matched in any case
 
 [[construction]]                # ban a construction; the first node is the flagged word
 name = "at-the-end-of-the-day"

@@ -43,6 +43,10 @@ allow = ["comma-not"]           # built-in constructions to permit
 passive = ["install"]           # added to data/actors.toml's lists; also gerund, event
 allow = ["write"]               # removed from them
 
+[rules.status-leak]
+names = ["Inner Graph"]         # the project's own product names, matched exactly
+phrases = ["next spring"]       # more status phrases, matched in any case
+
 [[construction]]                # a spaCy DependencyMatcher pattern to ban
 name = "at-the-end-of-the-day"
 message = "say what finally matters"

@@ -10,10 +10,10 @@ from .findings import Finding, Hit
 from .lexicon import Lexicon
 from .markdown import Segment, segments
 from .nlp import parse
-from .rules import ambiguous_pronouns, constructions, literal_verbs, missing_actor, phrasal_verbs, serial_comma
+from .rules import ambiguous_pronouns, constructions, literal_verbs, missing_actor, phrasal_verbs, serial_comma, status_leak
 from .verbs import VerbTable
 
-MODULES = (literal_verbs, ambiguous_pronouns, serial_comma, phrasal_verbs, constructions, missing_actor)
+MODULES = (literal_verbs, ambiguous_pronouns, serial_comma, phrasal_verbs, constructions, missing_actor, status_leak)
 RULES = tuple(m.NAME for m in MODULES)
 
 
@@ -55,6 +55,7 @@ def _makers(cfg: Config) -> dict:
     verbs = VerbTable.load(cfg.verbs)
     phrasal = phrasal_verbs.load(cfg.phrasal)
     actors = missing_actor.load(cfg.rule(missing_actor.NAME))
+    phrases, names = status_leak.compile_rule(cfg.rule(status_leak.NAME))
     return {
         literal_verbs.NAME: lambda: partial(literal_verbs.check, lexicon=lexicon, verbs=verbs, allow=cfg.allow(literal_verbs.NAME), ratio=ratio),
         ambiguous_pronouns.NAME: lambda: partial(ambiguous_pronouns.check, ratio=ratio, lexicon=lexicon, verbs=verbs),
@@ -62,6 +63,7 @@ def _makers(cfg: Config) -> dict:
         phrasal_verbs.NAME: lambda: partial(phrasal_verbs.check, table=phrasal, allow=cfg.rule(phrasal_verbs.NAME).get("allow", [])),
         constructions.NAME: lambda: partial(constructions.check, allow=cfg.rule(constructions.NAME).get("allow", []), patterns=cfg.constructions),
         missing_actor.NAME: lambda: partial(missing_actor.check, table=actors),
+        status_leak.NAME: lambda: partial(status_leak.check, phrases=phrases, names=names),
     }
 
 
