@@ -65,13 +65,17 @@ def check(doc: Doc, seg: Segment, table: Table) -> Iterator[Hit]:
 
 def _passive(tok: Token, table: Table) -> tuple[str, dict] | None:
     """ "what gets noticed", "the depths are written", "knots laid down through experience" """
-    if tok.tag_ != "VBN" or any(k.dep_ == "agent" for k in tok.children):
-        return None
-    passive = tok.dep_ == "acl" or any(k.dep_ in _PASSIVE_MARKS for k in tok.children)
-    phrase = _verb_phrase(tok, table.passive) if passive and not _medium(tok) else None
+    phrase = _verb_phrase(tok, table.passive) if _agentless(tok) and not _medium(tok) else None
     if phrase is None:
         return None
     return f'"{tok.text}" is passive with no one doing it; name who does it, as in "you {phrase}"', {"kind": "passive", "verb": phrase}
+
+
+def _agentless(tok: Token) -> bool:
+    """A passive participle with no "by" phrase, in a clause or after a noun."""
+    if tok.tag_ != "VBN" or any(k.dep_ == "agent" for k in tok.children):
+        return False
+    return tok.dep_ == "acl" or any(k.dep_ in _PASSIVE_MARKS for k in tok.children)
 
 
 def _medium(tok: Token) -> bool:
