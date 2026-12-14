@@ -129,7 +129,11 @@ def _named_event(subj: Token, suffix: str) -> bool:
 def _verb_of(noun: str, suffix: str) -> str | None:
     """The verb WordNet derives the noun from, or the noun less its ending when
     WordNet has that as a verb: "accrete", "reflect", "learn"."""
-    forms = (d for s in wn.synsets(noun, pos=wn.NOUN) for lem in s.lemmas() if lem.name() == noun for d in lem.derivationally_related_forms())
-    derived = next((d.name() for d in forms if d.synset().pos() == "v" and d.name()[:4] == noun[:4]), None)
     stem = noun[: -len("ion" if suffix.endswith("ion") else suffix)]
-    return derived or next((v for v in (stem, stem + "e") if wn.synsets(v, pos=wn.VERB)), None)
+    return _derived_verb(noun) or next((v for v in (stem, stem + "e") if wn.synsets(v, pos=wn.VERB)), None)
+
+
+def _derived_verb(noun: str) -> str | None:
+    """The verb WordNet links the noun to, sharing its first letters."""
+    forms = [d for lem in wn.lemmas(noun, pos=wn.NOUN) for d in lem.derivationally_related_forms()]
+    return next((d.name() for d in forms if d.synset().pos() == "v" and d.name()[:4] == noun[:4]), None)

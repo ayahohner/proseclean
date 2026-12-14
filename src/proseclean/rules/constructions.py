@@ -164,12 +164,15 @@ _MATCHERS: dict[int, tuple[list[dict], DependencyMatcher, Matcher]] = {}
 def _matched(doc: Doc, patterns: list[dict]) -> Iterator[tuple[str, Token, str]]:
     if not patterns:
         return
-    trees, phrases = _matchers(doc, patterns)
-    found = [(key, ids[0]) for key, ids in (trees(doc) if len(trees) else [])]
-    found += [(key, start) for key, start, _ in (phrases(doc) if len(phrases) else [])]
-    for key, i in found:
+    for key, i in _matches(doc, *_matchers(doc, patterns)):
         name = doc.vocab.strings[key]
         yield name, doc[i], _message(next(p for p in patterns if p["name"] == name))
+
+
+def _matches(doc: Doc, trees: DependencyMatcher, phrases: Matcher) -> list[tuple[int, int]]:
+    """(match key, first token) for each match; an empty matcher is not run, as spaCy warns."""
+    found = [(key, ids[0]) for key, ids in trees(doc)] if len(trees) else []
+    return found + ([(key, start) for key, start, _ in phrases(doc)] if len(phrases) else [])
 
 
 def _message(entry: dict) -> str:
