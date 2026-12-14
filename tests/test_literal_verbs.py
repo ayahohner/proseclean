@@ -221,3 +221,36 @@ def test_things_acts_and_facts_can_indicate(lint, text):
 
 def test_project_lexicon_overrides_the_builtin_one(lint):
     assert len(lint("The view shows the total.", RULE, lexicon={"abstract": ["view"]})) == 1
+
+
+# From "Knots across depths": abstractions given a life, growth, or motion.
+@pytest.mark.parametrize(("text", "phrase"), [
+    ("Knots live in what the pipeline reads from.", "live"),
+    ("New beliefs grow around the old one.", "grow around"),
+    ("The lexicon holds the inversion.", "hold inversion"),
+    ("Follow the belief until it turns.", "turn"),
+    ("A conceptual untying cascades as far as it lands.", "cascade"),
+    ("The untying landed.", "land"),
+    ("Untying the root cascades through the tree.", "cascade"),
+    ("What lives in memory is a pattern.", "live"),
+])
+def test_abstractions_do_not_live_grow_or_move(lint, text, phrase):
+    found = lint(text, RULE, lexicon={"abstract": ["knot", "untying", "lexicon"]})
+    assert phrase in [f.data["phrase"] for f in found]
+
+
+@pytest.mark.parametrize("text", [
+    "People live in cities.",
+    "Moss grows over the stones.",
+    "Revenue grows every year.",
+    "A person holds the belief.",
+    "Who holds the belief is the question.",
+    "The table holds the rows.",
+    "It turns out that the order is fixed.",
+    "The driver turns the wheel.",
+    "The conversation turned to politics.",
+    "The plane lands at noon.",
+    "Water cascades over the rocks.",
+])
+def test_living_and_moving_things_live_grow_and_move(lint, text):
+    assert lint(text, RULE) == []

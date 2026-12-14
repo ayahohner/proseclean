@@ -7,7 +7,8 @@ Senses that a field has made into technical terms are silenced with allow
 entries of the form "subject verb", where the subject may be a lexicon key,
 "@class", or "*".
 
-A pronoun subject ("it", "they") takes the class of its antecedent when one
+A free relative takes the class of what it stands for: "who holds" has a
+person as its subject, and "what lives" an abstraction. A pronoun subject ("it", "they") takes the class of its antecedent when one
 candidate clearly leads the salience ranking in ``coreference``; a tied
 pronoun is left to the ambiguous-pronouns rule. A coordination fails only
 when every conjunct fails.
@@ -52,12 +53,18 @@ def _subjects(head: Token, seg: Segment, lexicon: Lexicon, ratio: float) -> tupl
 
 
 def _requirement(tok: Token, verbs: VerbTable) -> Requirement | None:
-    if tok.pos_ != "VERB":
+    if not _verbal(tok):
         return None
     # A bare past participle is adjectival: "made known".
     if tok.tag_ == "VBN" and not any(k.dep_ in ("aux", "auxpass", "agent") for k in tok.children):
         return None
     return verbs.match(tok)
+
+
+def _verbal(tok: Token) -> bool:
+    """A verb, or a plural noun the parser read in a verb's place: in "Untying
+    the root cascades through the tree", "cascades" has a clausal subject."""
+    return tok.pos_ == "VERB" or (tok.tag_ == "NNS" and tok.dep_ == "ROOT" and any(k.dep_ == "csubj" for k in tok.children))
 
 
 def _allowed(allow: list[tuple[str, str]], subj: Subject, phrase: str) -> bool:

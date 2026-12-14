@@ -8,7 +8,9 @@ as "set" does with the objects of authority ("set the hours"). A phrase with ``n
 exempts an idiom, such as "stand for", from its verb's entry.
 
 ``needs`` names a set in ``SETS``, such as "animate", or lists classes and
-sets: ``needs = ["concrete", "text", "idea"]``.
+sets: ``needs = ["concrete", "text", "idea"]``. ``intransitive = true``
+limits an entry to the verb without an object, particle, or complement, so
+"the belief turns" counts and "it turns out" does not.
 """
 
 from __future__ import annotations
@@ -58,6 +60,7 @@ NOUNS = {
 
 _SLOTS = {"particle": ("prt",), "prep": ("prep", "prt"), "object": ("dobj", "obj", "attr")}
 _COMPLEMENTS = ("oprd", "xcomp", "ccomp")
+_TRANSITIVE = ("dobj", "obj", "prt", "attr", "acomp", "oprd", "xcomp", "ccomp")
 
 
 @dataclass(frozen=True)
@@ -97,7 +100,7 @@ class VerbTable:
 
     def match(self, verb: Token) -> Requirement | None:
         entry, words = self._lookup(verb)
-        if entry is None or entry.get("needs") == ANY:
+        if entry is None or entry.get("needs") == ANY or _transitive(verb, entry):
             return None
         return Requirement(classes(entry.get("needs", ANIMATE)), words, tuple(entry.get("suggest", ())), entry.get("severity"))
 
@@ -108,6 +111,11 @@ class VerbTable:
             if words:
                 return p, words
         return self.verbs.get(lemma), lemma
+
+
+def _transitive(verb: Token, entry: dict) -> bool:
+    """Whether an entry limited to the intransitive verb meets an object or complement."""
+    return bool(entry.get("intransitive")) and any(k.dep_ in _TRANSITIVE for k in completions(verb))
 
 
 def _phrase_words(verb: Token, phrase: dict) -> str | None:

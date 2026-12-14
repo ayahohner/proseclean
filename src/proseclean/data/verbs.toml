@@ -13,6 +13,9 @@
 # needs = [...]           : a list of classes and sets, such as
 #                           ["concrete", "text", "idea"]
 # severity = "info"  : a figure that reads as near-literal; worth fixing, not failing
+# intransitive = true: the entry counts only when the verb has no object,
+#                      particle, or complement: "the belief turns", not "the
+#                      parser turns the page" or "it turns out"
 #
 # Suggestions name literal verbs for inanimate subjects.
 
@@ -94,6 +97,23 @@ suggest = ["lie", "be placed", "be"]
 needs = "concrete"
 [verb.walk]
 needs = "concrete"
+# Living needs a living thing: "knots live in memory" gives an abstraction a
+# life. "Live in" a place is not literal for a file either.
+[verb.live]
+suggest = ["is stored in", "exists in", "is found in"]
+# Intransitive motion: a plane lands and water cascades, but a belief does not
+# turn and an untying does not land.
+[verb.turn]
+needs = "concrete"
+intransitive = true
+suggest = ["reverses", "changes", "reaches a contradiction"]
+[verb.land]
+needs = "concrete"
+intransitive = true
+suggest = ["takes effect", "reaches", "is felt"]
+[verb.cascade]
+needs = "concrete"
+suggest = ["causes further changes", "spreads to", "propagates (for a signal)"]
 # Motion and display: a window moves and a chart shows a total, but discourse
 # does not move and a theorem does not show.
 [verb.move]
@@ -285,3 +305,25 @@ needs = "any"
 verb = "agree"
 prep = "to"
 suggest = ["accept"]
+
+# "The conversation turned to politics": a text or a speaker turns to a topic.
+[[phrase]]
+verb = "turn"
+prep = "to"
+needs = ["concrete", "speaker"]
+
+# Growing around or out of something is what plants and bodies do: "new
+# beliefs grow around the old one". "Revenue grows" is literal for any
+# quantity, so only these prepositions count.
+[[phrase]]
+verb = "grow"
+prep = ["around", "from", "out", "over", "on", "inside", "within"]
+needs = ["animate", "physical"]
+suggest = ["forms around (for a person's belief: you form ... around)", "accumulates around", "develops from"]
+
+# A person holds a belief or a view; a lexicon or a culture does not.
+# "The table holds the rows" is literal, so only these objects count.
+[[phrase]]
+verb = "hold"
+object = ["belief", "view", "opinion", "inversion", "position", "assumption", "conviction", "grudge", "value"]
+suggest = ["contains", "is the source of", "people in it hold"]

@@ -30,7 +30,8 @@ Classes, from most to least capable:
   code identifier.
 - ``mixed``: a term that covers both agents and non-agents, such as
   "resolver", which can be a person or a function; never flagged.
-- ``unknown``: pronouns, unrecognized names, and words not in WordNet; never
+- ``unknown``: pronouns other than "who" and "what" (a person and an
+  abstraction), unrecognized names, and words not in WordNet; never
   flagged.
 
 The project lexicon, over the built-in one, is consulted first, then
@@ -71,6 +72,8 @@ _QUANTITIES = {
     "billion", "million", "thousand", "hundred", "dozen", "number", "majority", "minority", "most", "many",
     "some", "few", "lot", "half", "percent", "share", "rest", "none", "each", "all", "both", "either", "neither",
 }
+# A free relative stands for a person or a thing: "who decides", "what lives in memory".
+FREE_RELATIVES = dict.fromkeys(("who", "whoever", "whom"), "agent") | dict.fromkeys(("what", "whatever"), "abstract")
 PERSONAL = {"i", "we", "you", "he", "she", "one", "someone", "anyone", "everyone", "nobody", "somebody"}
 
 _ANIMATE_ROOTS = {"person.n.01", "organism.n.01", "social_group.n.01", "people.n.01"}
@@ -181,6 +184,8 @@ def _of(head: Token) -> list[Token]:
 def _pronoun(head: Token) -> tuple[str, str, str] | None:
     if head.lower_ in PERSONAL:
         return head.lower_, AGENT, "grammar"
+    if head.lower_ in FREE_RELATIVES:
+        return head.lower_, FREE_RELATIVES[head.lower_], "grammar"
     if head.lower_ in PRONOUNS or head.pos_ == "PRON":
         return head.lower_, UNKNOWN, "grammar"
     return None

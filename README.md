@@ -37,7 +37,7 @@ can fix them before review, and you decide how your text reads.
 <!-- proseclean-disable -->
 | Rule | Flags | Passes |
 |---|---|---|
-| `literal-verbs` | "The theorem draws the line", "A function tolerates delays", "Money buys access" | "An AI agent tolerates delays", "The study suggests that", "The server confirms the move" |
+| `literal-verbs` | "The theorem draws the line", "A function tolerates delays", "Money buys access", "Knots live in memory", "New beliefs grow around the old one" | "An AI agent tolerates delays", "The study suggests that", "The server confirms the move", "Moss grows over the stones" |
 | `ambiguous-pronouns` | "When the team got the rule, it was late." | "When the team got the rule, it decided to wait." (a rule cannot decide) |
 | `serial-comma` | "records, functions and choices" | "records, functions, and choices" |
 | `phrasal-verbs` | "drew attention from the budget" (away from it, or attracted from it?) | "drew attention away from the budget" |
@@ -46,9 +46,12 @@ can fix them before review, and you decide how your text reads.
 **literal-verbs.** Each verb's literal sense takes a kind of subject: people,
 organizations, and AI agents decide, want, and buy; evidence shows and
 suggests; a text says and asks; an institution such as a market or a custom
-requires and permits. Nouns are classed by the project lexicon, then the
+requires and permits. Only organisms live and grow around something,
+and only things that move turn, land, or cascade, so "the belief turns" and
+"untying the root cascades through the tree" are flagged. Nouns are classed by the project lexicon, then the
 built-in one, then [WordNet](https://wordnet.princeton.edu/). A pronoun subject
-takes the class of the noun it refers to, and "billions of people" takes the
+takes the class of the noun it refers to, "who" a person's and "what" an
+abstraction's, and "billions of people" takes the
 class of "people". Words that name both people and mechanisms, such as
 "resolver", are never flagged.
 
