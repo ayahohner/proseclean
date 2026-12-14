@@ -51,3 +51,27 @@ def test_projects_ban_their_own_constructions():
     linter = Linter(Config(constructions=[entry]), only=[RULE])
     [finding] = linter.lint("At the end of the day, the team ships.\n", "x.md")
     assert (finding.word, finding.message) == ("end", "say what finally matters")
+
+
+@pytest.mark.parametrize("text", [
+    "Separate the senses a word carries; coin fresh terms.",  # from "Knots across depths"
+    "Adults coined a fresh term for it.",
+])
+def test_fixed_phrasings(lint, text):
+    [finding] = lint(text, RULE)
+    assert finding.data["construction"] == "coin-fresh-terms"
+    assert '"coin new terms"' in finding.message
+
+
+@pytest.mark.parametrize("text", [
+    "Coin new terms for senses that lack one.",
+    "Fresh terms appear when people coin them.",
+])
+def test_fixed_phrasings_pass_the_fixed_wording(lint, text):
+    assert lint(text, RULE) == []
+
+
+def test_projects_add_phrasings():
+    entry = {"name": "make-a-decision", "phrase": "make a decision", "use": "decide"}
+    [finding] = Linter(Config(constructions=[entry]), only=[RULE]).lint("The team made the decision.\n", "x.md")
+    assert finding.message == '"make a decision" is not the fixed phrasing; write "decide"'

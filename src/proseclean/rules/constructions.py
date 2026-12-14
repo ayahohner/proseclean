@@ -15,18 +15,26 @@ Built in:
   the trace gives you the cause".
 
 A project bans more constructions with spaCy ``DependencyMatcher`` patterns
-(https://spacy.io/api/dependencymatcher) and silences built-ins by name.
+(https://spacy.io/api/dependencymatcher) and silences built-ins by name. A
+construction may give a ``phrase`` in place of a pattern, with the wording to
+``use``: a fixed phrasing written another way, such as "coin fresh terms" for
+"coin new terms". The phrase matches by lemma, in order, with an optional
+determiner between any two words. Built-in phrasings are in
+``data/phrasings.toml``.
 """
 
 from __future__ import annotations
 
+import tomllib
 from collections.abc import Iterator
+from importlib import resources
 
-from spacy.matcher import DependencyMatcher
+from spacy.matcher import DependencyMatcher, Matcher
 from spacy.tokens import Doc, Span, Token
 
 from ..findings import Hit
 from ..markdown import Segment
+from ..nlp import pipeline
 
 NAME = "constructions"
 
@@ -47,6 +55,10 @@ _TELL = {"tell", "give", "show", "teach"}
 _ADDRESSEES = {"you", "us"}
 _JOINS = {"and", "but", "or", "yet", "so"}
 _RESUMING = {"it", "this", "they", "that"}
+
+
+def phrasings() -> list[dict]:
+    return tomllib.loads(resources.files("proseclean.data").joinpath("phrasings.toml").read_text())["construction"]
 
 
 def check(doc: Doc, seg: Segment, allow: list[str], patterns: list[dict]) -> Iterator[Hit]:
@@ -146,24 +158,44 @@ def _corrects(subj: Token, verb: Token) -> bool:
     return other.lower_ == subj.lower_ or (other.pos_ == "PRON" and other.lower_ in _RESUMING)
 
 
-_MATCHERS: dict[int, tuple[list[dict], DependencyMatcher]] = {}
+_MATCHERS: dict[int, tuple[list[dict], DependencyMatcher, Matcher]] = {}
 
 
 def _matched(doc: Doc, patterns: list[dict]) -> Iterator[tuple[str, Token, str]]:
     if not patterns:
         return
-    matcher = _matcher(doc, patterns)
-    for key, ids in matcher(doc):
+    trees, phrases = _matchers(doc, patterns)
+    found = [(key, ids[0]) for key, ids in (trees(doc) if len(trees) else [])]
+    found += [(key, start) for key, start, _ in (phrases(doc) if len(phrases) else [])]
+    for key, i in found:
         name = doc.vocab.strings[key]
-        entry = next(p for p in patterns if p["name"] == name)
-        yield name, doc[ids[0]], entry.get("message", f'"{name}" is a banned construction')
+        yield name, doc[i], _message(next(p for p in patterns if p["name"] == name))
 
 
-def _matcher(doc: Doc, patterns: list[dict]) -> DependencyMatcher:
+def _message(entry: dict) -> str:
+    if "use" in entry:
+        return entry.get("message", f'"{entry["phrase"]}" is not the fixed phrasing; write "{entry["use"]}"')
+    return entry.get("message", f'"{entry["name"]}" is a banned construction')
+
+
+def _matchers(doc: Doc, patterns: list[dict]) -> tuple[DependencyMatcher, Matcher]:
     cached = _MATCHERS.get(id(doc.vocab))
     if cached is None or cached[0] is not patterns:
-        matcher = DependencyMatcher(doc.vocab)
+        trees, phrases = DependencyMatcher(doc.vocab), Matcher(doc.vocab)
         for p in patterns:
-            matcher.add(p["name"], [p["pattern"]])
-        cached = _MATCHERS[id(doc.vocab)] = (patterns, matcher)
-    return cached[1]
+            if "phrase" in p:
+                phrases.add(p["name"], [_phrase_pattern(p["phrase"])])
+            else:
+                trees.add(p["name"], [p["pattern"]])
+        cached = _MATCHERS[id(doc.vocab)] = (patterns, trees, phrases)
+    return cached[1], cached[2]
+
+
+def _phrase_pattern(phrase: str) -> list[dict]:
+    """Each word by lemma, with an optional determiner between words: "coin fresh terms"
+    matches "coined a fresh term", and "make a decision" matches "made the decision"."""
+    words = [{"LEMMA": t.lemma_.lower()} for t in pipeline()(phrase.lower()) if t.pos_ != "DET"]
+    pattern = [words[0]]
+    for w in words[1:]:
+        pattern += [{"POS": "DET", "OP": "?"}, w]
+    return pattern

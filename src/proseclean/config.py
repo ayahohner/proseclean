@@ -55,6 +55,11 @@ pattern = [
   { LEFT_ID = "end", REL_OP = ">", RIGHT_ID = "of", RIGHT_ATTRS = { LOWER = "of" } },
   { LEFT_ID = "of", REL_OP = ">", RIGHT_ID = "day", RIGHT_ATTRS = { LOWER = "day" } },
 ]
+
+[[construction]]                # a phrasing to ban, matched by lemma
+name = "make-a-decision"
+phrase = "make a decision"
+use = "decide"
 ```
 """
 

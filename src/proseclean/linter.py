@@ -55,13 +55,14 @@ def _makers(cfg: Config) -> dict:
     verbs = VerbTable.load(cfg.verbs)
     phrasal = phrasal_verbs.load(cfg.phrasal)
     actors = missing_actor.load(cfg.rule(missing_actor.NAME))
+    builtin_phrasings = constructions.phrasings()
     phrases, names = status_leak.compile_rule(cfg.rule(status_leak.NAME))
     return {
         literal_verbs.NAME: lambda: partial(literal_verbs.check, lexicon=lexicon, verbs=verbs, allow=cfg.allow(literal_verbs.NAME), ratio=ratio),
         ambiguous_pronouns.NAME: lambda: partial(ambiguous_pronouns.check, ratio=ratio, lexicon=lexicon, verbs=verbs),
         serial_comma.NAME: lambda: partial(serial_comma.check, allow=cfg.rule(serial_comma.NAME).get("allow", [])),
         phrasal_verbs.NAME: lambda: partial(phrasal_verbs.check, table=phrasal, allow=cfg.rule(phrasal_verbs.NAME).get("allow", [])),
-        constructions.NAME: lambda: partial(constructions.check, allow=cfg.rule(constructions.NAME).get("allow", []), patterns=cfg.constructions),
+        constructions.NAME: lambda: partial(constructions.check, allow=cfg.rule(constructions.NAME).get("allow", []), patterns=builtin_phrasings + cfg.constructions),
         missing_actor.NAME: lambda: partial(missing_actor.check, table=actors),
         status_leak.NAME: lambda: partial(status_leak.check, phrases=phrases, names=names),
         first_mention.NAME: lambda: partial(first_mention.check, seen=set()),

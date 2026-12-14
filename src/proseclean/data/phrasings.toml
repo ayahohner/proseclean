@@ -1,0 +1,10 @@
+# Fixed phrasings: a wording whose words have one conventional choice, written
+# with another. Each entry is a [[construction]] with a phrase; it matches the
+# phrase's words by lemma, in order, with an optional determiner between any
+# two, so "coin fresh terms" matches "coined a fresh term". Add an entry when a
+# review finds one, with the phrase as written and the fixed phrasing as use.
+
+[[construction]]
+name = "coin-fresh-terms"
+phrase = "coin fresh terms"
+use = "coin new terms"

@@ -83,10 +83,16 @@ of one construction are caught together:
 - `not-then-is`: a denial corrected by the next clause with the same verb, as
   in "It isn't X. It's Y." or "This doesn't mean X. It means Y."
 - `gerund-tells-you`: "Knowing X tells you Y"
+- fixed phrasings written another way, such as "coin fresh terms" for "coin
+  new terms", from
+  [`src/proseclean/data/phrasings.toml`](src/proseclean/data/phrasings.toml)
 
+<!-- proseclean-disable constructions -->
 You can ban your own constructions with spaCy
-[DependencyMatcher](https://spacy.io/api/dependencymatcher) patterns (see
-[Every option](#every-option)).
+[DependencyMatcher](https://spacy.io/api/dependencymatcher) patterns, and
+your own phrasings with a phrase and the wording to use (see
+[Every option](#every-option)). A phrase matches by lemma, so "coin fresh
+terms" also matches "coined a fresh term".
 
 <!-- proseclean-disable missing-actor status-leak -->
 **missing-actor.** A clause about something people do, with the people left
@@ -213,7 +219,7 @@ allow = ["Games, Life and Utopia"]  # skip any sentence containing the phrase
 allow = ["make up"]             # "verb particle prep"
 
 [rules.constructions]
-allow = ["comma-not"]           # comma-not, not-but, not-then-is, gerund-tells-you
+allow = ["comma-not"]           # comma-not, not-but, not-then-is, gerund-tells-you, coin-fresh-terms
 
 [rules.missing-actor]
 passive = ["install"]           # add verbs that only people do; also gerund and event
@@ -231,6 +237,11 @@ pattern = [
   { LEFT_ID = "end", REL_OP = ">", RIGHT_ID = "of", RIGHT_ATTRS = { LOWER = "of" } },
   { LEFT_ID = "of", REL_OP = ">", RIGHT_ID = "day", RIGHT_ATTRS = { LOWER = "day" } },
 ]
+
+[[construction]]                # ban a phrasing; matched by lemma
+name = "make-a-decision"
+phrase = "make a decision"
+use = "decide"
 
 [verbs]                         # extends src/proseclean/data/verbs.toml
 verb.offer = { suggest = ["provide"] }

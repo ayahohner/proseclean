@@ -48,6 +48,10 @@ Most new checks are data, and most need no code:
 - A phrasal verb goes in
   [`src/proseclean/data/phrasal.toml`](src/proseclean/data/phrasal.toml), with
   one unambiguous rewrite per reading.
+- A fixed phrasing, with the wording to use, goes in
+  [`src/proseclean/data/phrasings.toml`](src/proseclean/data/phrasings.toml).
+- A verb that only people do, for `missing-actor`, goes in
+  [`src/proseclean/data/actors.toml`](src/proseclean/data/actors.toml).
 - A built-in construction goes in
   [`src/proseclean/rules/constructions.py`](src/proseclean/rules/constructions.py)
   as a function from a token to a boolean, listed in `_TESTS`, with its
