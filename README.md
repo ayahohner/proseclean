@@ -47,7 +47,7 @@ can fix them before review, and you decide how your text reads.
 organizations, and AI agents decide, want, and buy; evidence shows and
 suggests; a text says and asks; an institution such as a market or a custom
 requires and permits. Only organisms live and grow around something,
-and only things that move turn, land, or cascade, so "the belief turns" and
+and only physical objects turn, land, or cascade, so "the belief turns" and
 "untying the root cascades through the tree" are flagged. Nouns are classed by the project lexicon, then the
 built-in one, then [WordNet](https://wordnet.princeton.edu/). A pronoun subject
 takes the class of the noun it refers to, "who" a person's and "what" an
