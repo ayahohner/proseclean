@@ -1,8 +1,8 @@
 """proseclean: check Markdown prose for verbs that do not fit their subjects,
 pronouns with more than one likely antecedent, lists without a serial comma,
 phrasal verbs with more than one reading, banned constructions, clauses
-that leave out who acts, project status, and terms used before they are
-introduced."""
+that leave out who acts, project status, terms used before they are
+introduced, and things used as collective nouns for people."""
 
 from __future__ import annotations
 

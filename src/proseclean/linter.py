@@ -10,10 +10,13 @@ from .findings import Finding, Hit
 from .lexicon import Lexicon
 from .markdown import Segment, segments
 from .nlp import parse
-from .rules import ambiguous_pronouns, constructions, first_mention, literal_verbs, missing_actor, phrasal_verbs, serial_comma, status_leak
+from .rules import (
+    ambiguous_pronouns, constructions, first_mention, literal_verbs, metaphorical_collective, missing_actor, phrasal_verbs,
+    serial_comma, status_leak,
+)
 from .verbs import VerbTable
 
-MODULES = (literal_verbs, ambiguous_pronouns, serial_comma, phrasal_verbs, constructions, missing_actor, status_leak, first_mention)
+MODULES = (literal_verbs, ambiguous_pronouns, serial_comma, phrasal_verbs, constructions, missing_actor, status_leak, first_mention, metaphorical_collective)
 RULES = tuple(m.NAME for m in MODULES)
 
 
@@ -57,6 +60,7 @@ def _makers(cfg: Config) -> dict:
     actors = missing_actor.load(cfg.rule(missing_actor.NAME))
     builtin_phrasings = constructions.phrasings()
     phrases, names = status_leak.compile_rule(cfg.rule(status_leak.NAME))
+    added, allowed = metaphorical_collective.nouns(cfg.rule(metaphorical_collective.NAME))
     return {
         literal_verbs.NAME: lambda: partial(literal_verbs.check, lexicon=lexicon, verbs=verbs, allow=cfg.allow(literal_verbs.NAME), ratio=ratio),
         ambiguous_pronouns.NAME: lambda: partial(ambiguous_pronouns.check, ratio=ratio, lexicon=lexicon, verbs=verbs),
@@ -66,6 +70,7 @@ def _makers(cfg: Config) -> dict:
         missing_actor.NAME: lambda: partial(missing_actor.check, table=actors),
         status_leak.NAME: lambda: partial(status_leak.check, phrases=phrases, names=names),
         first_mention.NAME: lambda: partial(first_mention.check, seen=set()),
+        metaphorical_collective.NAME: lambda: partial(metaphorical_collective.check, added=added, allowed=allowed),
     }
 
 

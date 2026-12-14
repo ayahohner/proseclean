@@ -47,6 +47,10 @@ allow = ["write"]               # removed from them
 names = ["Inner Graph"]         # the project's own product names, matched exactly
 phrases = ["next spring"]       # more status phrases, matched in any case
 
+[rules.metaphorical-collective]
+nouns = ["wave", "wall"]        # treated as metaphorical collectives
+allow = ["stream"]              # never flagged
+
 [[construction]]                # a spaCy DependencyMatcher pattern to ban
 name = "at-the-end-of-the-day"
 message = "say what finally matters"
