@@ -104,9 +104,13 @@ def wordnet_class(lemma: str) -> str:
     animate = [s for s in synsets if _roots(s) & _ANIMATE_ROOTS]
     if animate and animate[0] is synsets[0]:
         return AGENT
-    if any(s.lexname() not in _CREATURES or _HUMAN_ROOT in _roots(s) for s in animate):
-        return MIXED
-    return _inanimate_class(_roots(synsets[0]))
+    return MIXED if any(map(_personal, animate)) else _inanimate_class(_roots(synsets[0]))
+
+
+def _personal(synset) -> bool:
+    """Whether a sense that is not the first makes a word possibly animate: a
+    person or a group, but not a nonhuman animal or a plant."""
+    return synset.lexname() not in _CREATURES or _HUMAN_ROOT in _roots(synset)
 
 
 @lru_cache(maxsize=None)
