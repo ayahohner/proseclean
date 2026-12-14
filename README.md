@@ -43,6 +43,7 @@ can fix them before review, and you decide how your text reads.
 | `phrasal-verbs` | "drew attention from the budget" (away from it, or attracted from it?) | "drew attention away from the budget" |
 | `constructions` | "It's a protocol, not a library", "This isn't about speed. It's about trust.", "Knowing the order tells you where to start" | "It is not only fast but also cheap." |
 
+<!-- proseclean-disable literal-verbs -->
 **literal-verbs.** Each verb's literal sense takes a kind of subject: people,
 organizations, and AI agents decide, want, and buy; evidence shows and
 suggests; a text says and asks; an institution such as a market or a custom
