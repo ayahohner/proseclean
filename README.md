@@ -144,8 +144,8 @@ npm package runs the same release through uv, so uv must be installed:
 npx @innerlattice/proseclean post.md
 ```
 
-To pin a version, write `uvx proseclean@0.5.0`, or add
-`@innerlattice/proseclean@0.5.0` to your dev dependencies.
+To pin a version, write `uvx proseclean@0.6.0`, or add
+`@innerlattice/proseclean@0.6.0` to your dev dependencies.
 
 The first run downloads the spaCy transformer model (about 450 MB) into the
 cache folder, and WordNet. Parsing takes a few seconds per file, and parses
