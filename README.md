@@ -42,6 +42,7 @@ can fix them before review, and you decide how your text reads.
 | `serial-comma` | "records, functions and choices" | "records, functions, and choices" |
 | `phrasal-verbs` | "drew attention from the budget" (away from it, or attracted from it?) | "drew attention away from the budget" |
 | `constructions` | "It's a protocol, not a library", "This isn't about speed. It's about trust.", "Knowing the order tells you where to start" | "It is not only fast but also cheap." |
+| `missing-actor` | "what gets noticed", "The layers may need peeling", "Accretion happens at every layer" | "The file is stored on disk", "You notice what fits", "The meeting happens at noon" |
 
 <!-- proseclean-disable literal-verbs -->
 **literal-verbs.** Each verb's literal sense takes a kind of subject: people,
@@ -61,7 +62,7 @@ when the two likeliest antecedents score nearly the same. Candidates are
 ranked by grammatical role and recency (Lappin and Leass, 1994). Before
 ranking, proseclean excludes the candidates that grammar forbids: "it" does not name a person, "the cost of applying it" does
 not refer to the cost, "make it easier to" refers to nothing, and the verb
-must fit (only an agent can decide). A chain of pronouns is judged once.
+must fit (only an agent can decide). proseclean judges a chain of pronouns once.
 
 **serial-comma.** A list of three or more items needs a comma before its last
 "and" or "or". Pairs inside a list and appositions are not lists.
@@ -84,6 +85,15 @@ of one construction are caught together:
 You can ban your own constructions with spaCy
 [DependencyMatcher](https://spacy.io/api/dependencymatcher) patterns (see
 [Every option](#every-option)).
+
+<!-- proseclean-disable missing-actor -->
+**missing-actor.** A clause about something people do, with the people left
+out: an agentless passive of a verb that only people do ("what gets noticed",
+"the chapters are written"), a gerund after "need" ("the layers need
+peeling"), and an event verb whose subject is a noun made from a verb
+("accretion happens", "learning occurs"). Verbs that machines also do, such as
+"store", are not on the list, so "the file is stored on disk" passes. The
+lists are in [`src/proseclean/data/actors.toml`](src/proseclean/data/actors.toml).
 
 ## Install
 
@@ -189,6 +199,10 @@ allow = ["make up"]             # "verb particle prep"
 [rules.constructions]
 allow = ["comma-not"]           # comma-not, not-but, not-then-is, gerund-tells-you
 
+[rules.missing-actor]
+passive = ["install"]           # add verbs that only people do; also gerund and event
+allow = ["write"]               # remove verbs from any of the lists
+
 [[construction]]                # ban a construction; the first node is the flagged word
 name = "at-the-end-of-the-day"
 message = "say what finally matters"
@@ -222,9 +236,9 @@ it.
 3. Each rule checks the tree. Noun classes come from the lexicons and WordNet;
    the verb, phrasal-verb, and construction tables are TOML files.
 
-The parser is a neural model, so it sometimes misreads a sentence. Each rule is
-written to miss a finding rather than raise a false one, and every rule has an
-allow list for the rest.
+The parser is a neural model, so it sometimes misreads a sentence. Each rule
+flags only the shapes it matches exactly, so it misses some findings rather
+than raise false ones, and every rule has an allow list for the rest.
 
 ## Contributing
 

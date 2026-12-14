@@ -39,6 +39,10 @@ readings = ["undo", "reduce"]
 [rules.constructions]
 allow = ["comma-not"]           # built-in constructions to permit
 
+[rules.missing-actor]
+passive = ["install"]           # added to data/actors.toml's lists; also gerund, event
+allow = ["write"]               # removed from them
+
 [[construction]]                # a spaCy DependencyMatcher pattern to ban
 name = "at-the-end-of-the-day"
 message = "say what finally matters"
@@ -72,8 +76,8 @@ class Config:
     def rule(self, name: str) -> dict:
         return self.rules.get(name, {})
 
-    def severity(self, name: str) -> str:
-        return self.rule(name).get("severity", "warning")
+    def severity(self, name: str, default: str = "warning") -> str:
+        return self.rule(name).get("severity", default)
 
     def files(self) -> list[Path]:
         return sorted({p for pattern in self.include for p in self.root.glob(pattern)})

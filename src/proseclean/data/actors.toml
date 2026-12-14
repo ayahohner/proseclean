@@ -1,0 +1,24 @@
+# Tables for the missing-actor rule. A project's [rules.missing-actor] adds to
+# each list, and its allow list removes entries.
+
+# Verbs whose literal subject is a person: an agentless passive of one hides
+# who acts. "Store", "send", and "compute" are left out, since a machine does
+# them: "the file is stored on disk" names no missing person. An entry of two
+# words is a verb and its particle: "lay down".
+passive = [
+  "notice", "observe", "perceive", "overlook", "ignore", "write", "draft", "peel", "decide", "choose",
+  "believe", "feel", "judge", "interpret", "imagine", "intend", "learn", "teach", "lay down",
+  "internalize", "untie", "reflect",
+]
+
+# Verbs that take a gerund as a passive: "the layers need peeling" hides who peels.
+gerund = ["need", "want", "require", "deserve"]
+
+# Verbs that report an event: "accretion happens" hides who accretes. Only
+# nouns made from verbs count as hiding an actor; "the storm happens" names
+# its cause. "Take place" is "take" with the object "place".
+event = ["happen", "occur", "take place"]
+
+# Endings of nouns made from verbs, confirmed by WordNet: "accretion" from
+# "accrete", "development" from "develop", "learning" from "learn".
+suffixes = ["tion", "sion", "ment", "ance", "ence", "al", "ure", "age", "ing"]

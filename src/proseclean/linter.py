@@ -10,37 +10,31 @@ from .findings import Finding, Hit
 from .lexicon import Lexicon
 from .markdown import Segment, segments
 from .nlp import parse
-from .rules import ambiguous_pronouns, constructions, literal_verbs, phrasal_verbs, serial_comma
+from .rules import ambiguous_pronouns, constructions, literal_verbs, missing_actor, phrasal_verbs, serial_comma
 from .verbs import VerbTable
 
-RULES = (literal_verbs.NAME, ambiguous_pronouns.NAME, serial_comma.NAME, phrasal_verbs.NAME, constructions.NAME)
+MODULES = (literal_verbs, ambiguous_pronouns, serial_comma, phrasal_verbs, constructions, missing_actor)
+RULES = tuple(m.NAME for m in MODULES)
 
 
 class Linter:
     def __init__(self, cfg: Config, cache_dir: Path | None = None, only: list[str] | None = None):
         self.cfg = cfg
         self.cache_dir = cache_dir
-        self.context = {r.NAME: r.CONTEXT for r in (literal_verbs, ambiguous_pronouns, serial_comma, phrasal_verbs, constructions)}
-        ratio = cfg.rule(ambiguous_pronouns.NAME).get("ratio", 0.95)
-        lexicon = Lexicon(cfg.lexicon)
-        verbs = VerbTable.load(cfg.verbs)
-        checks = {
-            literal_verbs.NAME: lambda: partial(literal_verbs.check, lexicon=lexicon, verbs=verbs, allow=cfg.allow(literal_verbs.NAME), ratio=ratio),
-            ambiguous_pronouns.NAME: lambda: partial(ambiguous_pronouns.check, ratio=ratio, lexicon=lexicon, verbs=verbs),
-            serial_comma.NAME: lambda: partial(serial_comma.check, allow=cfg.rule(serial_comma.NAME).get("allow", [])),
-            phrasal_verbs.NAME: lambda: partial(phrasal_verbs.check, table=phrasal_verbs.load(cfg.phrasal), allow=cfg.rule(phrasal_verbs.NAME).get("allow", [])),
-            constructions.NAME: lambda: partial(constructions.check, allow=cfg.rule(constructions.NAME).get("allow", []), patterns=cfg.constructions),
-        }
-        enabled = [r for r in RULES if cfg.severity(r) != "off" and (only is None or r in only)]
-        self.checks = {r: checks[r]() for r in enabled}
+        self.context = {m.NAME: m.CONTEXT for m in MODULES}
+        self.severity = {m.NAME: cfg.severity(m.NAME, getattr(m, "SEVERITY", "warning")) for m in MODULES}
+        enabled = [r for r in RULES if self.severity[r] != "off" and (only is None or r in only)]
+        makers = _makers(cfg)
+        self.makers = {r: makers[r] for r in enabled}
 
     def lint(self, source: str, path: str) -> list[Finding]:
         segs = segments(source)
         docs = parse([s.text for s in segs], self.cache_dir)
+        checks = {r: make() for r, make in self.makers.items()}  # fresh per file, for rules that remember earlier segments
         return [
             self._finding(path, seg, rule, hit)
             for seg, doc in zip(segs, docs)
-            for rule, check in self.checks.items()
+            for rule, check in checks.items()
             if seg.enables(rule)
             for hit in check(doc, seg)
         ]
@@ -50,8 +44,25 @@ class Linter:
         sent = tok.sent
         occurrence = sum(t.lower_ == tok.lower_ for t in sent if t.i <= tok.i)
         context = _preceding(sent, self.context[rule] if hit.context is None else hit.context)
-        severity = hit.severity or self.cfg.severity(rule)
+        severity = hit.severity or self.severity[rule]
         return Finding(path, seg.line, rule, severity, hit.message, seg.restore(sent.text), seg.restore(context), tok.text, occurrence, hit.data)
+
+
+def _makers(cfg: Config) -> dict:
+    """For each rule, a function that returns its check for one file."""
+    ratio = cfg.rule(ambiguous_pronouns.NAME).get("ratio", 0.95)
+    lexicon = Lexicon(cfg.lexicon)
+    verbs = VerbTable.load(cfg.verbs)
+    phrasal = phrasal_verbs.load(cfg.phrasal)
+    actors = missing_actor.load(cfg.rule(missing_actor.NAME))
+    return {
+        literal_verbs.NAME: lambda: partial(literal_verbs.check, lexicon=lexicon, verbs=verbs, allow=cfg.allow(literal_verbs.NAME), ratio=ratio),
+        ambiguous_pronouns.NAME: lambda: partial(ambiguous_pronouns.check, ratio=ratio, lexicon=lexicon, verbs=verbs),
+        serial_comma.NAME: lambda: partial(serial_comma.check, allow=cfg.rule(serial_comma.NAME).get("allow", [])),
+        phrasal_verbs.NAME: lambda: partial(phrasal_verbs.check, table=phrasal, allow=cfg.rule(phrasal_verbs.NAME).get("allow", [])),
+        constructions.NAME: lambda: partial(constructions.check, allow=cfg.rule(constructions.NAME).get("allow", []), patterns=cfg.constructions),
+        missing_actor.NAME: lambda: partial(missing_actor.check, table=actors),
+    }
 
 
 def _preceding(sent: Span, n: int) -> str:
