@@ -37,7 +37,8 @@ Classes, from most to least capable:
 The project lexicon, over the built-in one, is consulted first, then
 named-entity labels, then WordNet. WordNet is used conservatively for animacy: a word with a person
 sense, such as "server" or "host", is never flagged unless the lexicon says
-otherwise. A proper-noun sense does not count, so "job" is not a person
+otherwise. A nonhuman animal or plant sense counts only as the first sense, so
+"knot" is not animate because of the sandpiper. A proper-noun sense does not count, so "job" is not a person
 because of the biblical Job. Among physical, text, and abstract, the first (most frequent) sense
 decides, so "goal" is abstract although one sense is a goalpost.
 """
@@ -77,6 +78,8 @@ FREE_RELATIVES = dict.fromkeys(("who", "whoever", "whom"), "agent") | dict.fromk
 PERSONAL = {"i", "we", "you", "he", "she", "one", "someone", "anyone", "everyone", "nobody", "somebody"}
 
 _ANIMATE_ROOTS = {"person.n.01", "organism.n.01", "social_group.n.01", "people.n.01"}
+_CREATURES = {"noun.animal", "noun.plant"}
+_HUMAN_ROOT = "homo.n.02"  # "humanity" as humankind is filed as an animal
 _PHYSICAL_ROOT = "physical_entity.n.01"
 _TEXT_ROOT = "communication.n.02"
 _IDEA_ROOT = "content.n.05"
@@ -99,8 +102,10 @@ def wordnet_class(lemma: str) -> str:
         return UNKNOWN
     synsets = _common_senses(synsets, lemma)
     animate = [s for s in synsets if _roots(s) & _ANIMATE_ROOTS]
-    if animate:
-        return AGENT if animate[0] is synsets[0] else MIXED
+    if animate and animate[0] is synsets[0]:
+        return AGENT
+    if any(s.lexname() not in _CREATURES or _HUMAN_ROOT in _roots(s) for s in animate):
+        return MIXED
     return _inanimate_class(_roots(synsets[0]))
 
 

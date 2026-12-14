@@ -148,6 +148,15 @@ def test_proper_noun_senses_do_not_make_a_word_animate():
     assert wordnet_class("job") == ABSTRACT
 
 
+def test_a_later_animal_sense_does_not_make_a_word_animate(lint):
+    from proseclean.lexicon import ABSTRACT, AGENT, MIXED, wordnet_class
+
+    assert wordnet_class("knot") == ABSTRACT  # the sandpiper is the seventh sense
+    assert wordnet_class("host") == AGENT
+    assert wordnet_class("model") == MIXED  # a fashion model is a person
+    assert [f.word for f in lint("Knots live in long-term memory.", RULE)] == ["live"]
+
+
 @pytest.mark.parametrize("text", [
     "Each seal closes a stratum. It sits between strata.",
     "Choices and seals are records. They pay for coordination.",
