@@ -313,11 +313,12 @@ prep = "to"
 needs = ["concrete", "speaker"]
 
 # Growing around or out of something is what plants and bodies do: "new
-# beliefs grow around the old one". "Revenue grows" is literal for any
-# quantity, so only these prepositions count.
+# beliefs grow around the old one". "Revenue grows" and "the work grows from
+# one class to the next" are literal for any quantity, so only these
+# prepositions count.
 [[phrase]]
 verb = "grow"
-prep = ["around", "from", "out", "over", "on", "inside", "within"]
+prep = ["around", "out", "over", "on", "inside", "within"]
 needs = ["animate", "physical"]
 suggest = ["forms around (for a person's belief: you form ... around)", "accumulates around", "develops from"]
 

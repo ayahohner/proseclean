@@ -2,16 +2,20 @@
 # each list, and its allow list removes entries.
 
 # Verbs whose literal subject is a person: an agentless passive of one hides
-# who acts. "Store", "send", and "compute" are left out, since a machine does
-# them: "the file is stored on disk" names no missing person. An entry of two
-# words is a verb and its particle: "lay down".
+# who acts. Verbs a machine does are left out: "store" and "send", "learn"
+# (from data), and "decide" (a property is decided by an algorithm), so "the
+# file is stored on disk" names no missing person. An entry of two words is a
+# verb and its particle: "lay down". "Written in Python" and "written into
+# the test" name the medium, not a missing writer, and pass.
 passive = [
-  "notice", "observe", "perceive", "overlook", "ignore", "write", "draft", "peel", "decide", "choose",
-  "believe", "feel", "judge", "interpret", "imagine", "intend", "learn", "teach", "lay down",
+  "notice", "observe", "perceive", "overlook", "ignore", "write", "draft", "peel", "choose",
+  "believe", "feel", "judge", "interpret", "imagine", "intend", "teach", "lay down",
   "internalize", "untie", "reflect",
 ]
 
-# Verbs that take a gerund as a passive: "the layers need peeling" hides who peels.
+# Verbs that take a gerund as a passive: "the layers need peeling" hides who
+# peels. Only gerunds of the passive verbs above count: records that "need
+# ordering" are ordered by a machine.
 gerund = ["need", "want", "require", "deserve"]
 
 # Verbs that report an event: "accretion happens" hides who accretes. Only

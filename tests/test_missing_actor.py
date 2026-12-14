@@ -41,3 +41,14 @@ def test_project_lists_extend_and_allow(lint):
 def test_messages_name_the_actor_to_add(lint):
     [finding] = lint("Accretion happens at every layer.", RULE)
     assert '"people accrete"' in finding.message
+
+
+@pytest.mark.parametrize("text", [
+    "One product is usually written in many languages.",
+    "The test replaces each resolver with values written into the test.",
+    "No nontrivial property of arbitrary programs can be decided.",
+    "The scorer is a function of the view learned from data.",
+    "The records never need ordering against one another.",
+])
+def test_passes_what_machines_do_and_the_medium_of_writing(lint, text):
+    assert lint(text, RULE) == []

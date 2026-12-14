@@ -243,6 +243,7 @@ def test_abstractions_do_not_live_grow_or_move(lint, text, phrase):
     "People live in cities.",
     "Moss grows over the stones.",
     "Revenue grows every year.",
+    "The runtime's work grows from the top-left class to the bottom-right one.",
     "A person holds the belief.",
     "Who holds the belief is the question.",
     "The table holds the rows.",

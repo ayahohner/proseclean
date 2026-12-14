@@ -58,7 +58,8 @@ def _token(doc: Doc, m: re.Match) -> Token:
 
 def _bare_written(tok: Token) -> str | None:
     """The auxiliary of a bare "are written", as in "The conceptual depths are
-    written.", but not of "written in Python" or "written by two authors"."""
-    if tok.lemma_.lower() != "write" or tok.tag_ != "VBN" or not all(k.dep_ in _BARE for k in tok.children):
+    written.", but not of "written in Python", "written by two authors", or
+    "how it is written"."""
+    if tok.lemma_.lower() != "write" or tok.tag_ != "VBN" or not all(k.dep_ in _BARE and k.tag_ != "WRB" for k in tok.children):
         return None
     return next((k.text for k in tok.children if k.dep_ == "auxpass"), None)

@@ -4,8 +4,8 @@
   noticed", "the conceptual depths are written", "knots laid down through
   intense experience". A verb that machines also do, such as "store", passes:
   "the file is stored on disk".
-- A verb that takes a gerund as a passive: "protective layers may need
-  peeling".
+- A verb that takes a gerund of one of those verbs as a passive:
+  "protective layers may need peeling".
 - An event verb whose subject is a noun made from a verb: "accretion happens
   at every layer", "learning occurs".
 
@@ -35,6 +35,7 @@ CONTEXT = 0
 _PASSIVE_MARKS = {"auxpass", "nsubjpass", "csubjpass"}
 _PARTICLES = {"prt", "advmod"}
 _SUBJECTS = {"nsubj", "csubj"}
+_MEDIUM = {"in", "into"}  # "written in Python" names the medium
 
 
 @dataclass(frozen=True)
@@ -67,10 +68,15 @@ def _passive(tok: Token, table: Table) -> tuple[str, dict] | None:
     if tok.tag_ != "VBN" or any(k.dep_ == "agent" for k in tok.children):
         return None
     passive = tok.dep_ == "acl" or any(k.dep_ in _PASSIVE_MARKS for k in tok.children)
-    phrase = _verb_phrase(tok, table.passive) if passive else None
+    phrase = _verb_phrase(tok, table.passive) if passive and not _medium(tok) else None
     if phrase is None:
         return None
     return f'"{tok.text}" is passive with no one doing it; name who does it, as in "you {phrase}"', {"kind": "passive", "verb": phrase}
+
+
+def _medium(tok: Token) -> bool:
+    """ "written in a restricted logic", "values written into the test" """
+    return tok.lemma_.lower() == "write" and any(k.dep_ == "prep" and k.lower_ in _MEDIUM for k in tok.children)
 
 
 def _verb_phrase(tok: Token, verbs: frozenset[str]) -> str | None:
@@ -86,7 +92,7 @@ def _gerund(tok: Token, table: Table) -> tuple[str, dict] | None:
     if tok.pos_ != "VERB" or lemma not in table.gerund:
         return None
     ger = next((k for k in tok.children if k.dep_ == "xcomp" and k.tag_ == "VBG"), None)
-    if ger is None:
+    if ger is None or ger.lemma_.lower() not in table.passive:
         return None
     message = f'"{tok.text} {ger.text}" leaves out who does the {ger.text}; say who {lemma}s to {ger.lemma_.lower()}'
     return message, {"kind": "gerund", "verb": lemma}

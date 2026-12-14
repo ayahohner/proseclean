@@ -23,6 +23,7 @@ def test_flags_project_status(lint, text, word):
     "Development of the self takes years.",
     "A graph of inner states.",
     "The forthright reply helped.",
+    "A release that changes what a value means, rather than how it is written, needs a new name.",
 ])
 def test_passes_prose_without_status(lint, text):
     assert lint(text, RULE, rule=NAMES) == []
